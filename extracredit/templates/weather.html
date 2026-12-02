@@ -1,18 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Pickup weather · ExtraCredit{% endblock %}
 {% block content %}
-<h1>Oshawa pickup weather</h1>
-<p>Check today’s city forecast before meeting at North Oshawa or Downtown Oshawa.</p>
+<div class="page-heading"><div>
+    <h1>Oshawa pickup weather</h1>
+    <p class="muted">Check today’s city forecast before meeting at North Oshawa or Downtown Oshawa.</p>
+</div></div>
+<section class="panel">
 <form class="stack narrow" id="weather-save">
     <button>Get and save Oshawa forecast</button>
 </form>
 <p id="weather-message" role="status"></p>
-<h2>Recent forecasts</h2>
-<div class="table-wrap">
+</section>
+<section class="panel">
+<h2 id="forecast-heading">Recent forecasts</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-labelledby="forecast-heading">
 <table>
     <thead><tr><th>Location</th><th>Forecast date</th><th>High</th><th>Chance of rain</th></tr></thead>
     <tbody id="weather-rows"></tbody>
 </table>
 </div>
 <p class="muted">Weather by <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
+</section>
 {% endblock %}

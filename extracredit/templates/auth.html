@@ -1,30 +1,54 @@
 {% extends "base.html" %}
 {% block title %}{{ 'Register' if register else 'Sign in' }} · ExtraCredit{% endblock %}
+{% block page_class %}auth-page{% endblock %}
+{% block photo_credit %}{% include "campus_credit.html" %}{% endblock %}
 {% block content %}
-<h1>{{ 'Create an Ontario Tech account' if register else 'Ontario Tech student marketplace' }}</h1>
-<p>Buy and sell secondhand items for pickup at North Oshawa or Downtown Oshawa.</p>
-{% if request.args.get('registered') and not register %}
-<p role="status">Check your Ontario Tech inbox for the confirmation link.</p>
-{% elif request.args.get('verified') and not register %}
-<p role="status">Email confirmed. Sign in to browse listings.</p>
-{% endif %}
-{% if error %}<p class="error" role="alert">{{ error.message }}</p>{% endif %}
-<form class="stack narrow" method="post">
-    <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
-    {% if register %}
-        <label>Full name <input name="full_name" maxlength="100" autocomplete="name" required value="{{ request.form.get('full_name', '') }}"></label>
-    {% endif %}
-    <label>{{ 'Ontario Tech student email' if register else 'Email' }} <input name="email" type="email" maxlength="150" autocomplete="email" required value="{{ request.form.get('email', '') }}"></label>
-    <label>ExtraCredit password <input name="password" type="password" autocomplete="{{ 'new-password' if register else 'current-password' }}"
-        {% if register %}minlength="12"{% endif %} maxlength="128" required></label>
-    {% if register %}
-        <label class="inline"><input name="student_attested" type="checkbox" value="yes" required
-            {% if request.form.get('student_attested') %}checked{% endif %}> I am a current Ontario Tech student.</label>
-        <p class="muted">Use your @ontariotechu.net email and choose a password for ExtraCredit.</p>
-    {% endif %}
-    <button>{{ 'Register' if register else 'Sign in' }}</button>
-    {% if error and error.code == 'unverified' %}
-        <button type="submit" name="send_again" value="yes">Resend confirmation email</button>
-    {% endif %}
-</form>
+<div class="auth-layout">
+    <aside class="auth-story" aria-label="About ExtraCredit">
+        <img src="{{ url_for('static', filename='art/ontario-tech-campus.webp') }}" alt="Ontario Tech campus buildings beside a pond" width="1320" height="990" fetchpriority="high">
+        <div class="auth-caption">
+            <p class="eyebrow">Ontario Tech student marketplace</p>
+            <p class="story-title">Find your next campus essential.</p>
+            <p>Buy and sell secondhand with other Ontario Tech students. Meet for pickup at North Oshawa or Downtown Oshawa.</p>
+        </div>
+    </aside>
+    <section class="auth-panel panel" aria-labelledby="auth-title">
+        <h1 id="auth-title">{{ 'Create an account' if register else 'Sign in' }}</h1>
+        <p class="muted">{{ 'Verify your Ontario Tech email to get started.' if register else 'Sign in to browse listings and arrange pickups.' }}</p>
+        {% if request.args.get('registered') and not register %}
+        <p class="notice" role="status">Check your Ontario Tech inbox for the confirmation link.</p>
+        {% elif request.args.get('verified') and not register %}
+        <p class="notice" role="status">Email confirmed. Sign in to browse listings.</p>
+        {% endif %}
+        {% if error %}<p class="error" role="alert">{{ error.message }}</p>{% endif %}
+        <form class="stack" method="post">
+            <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+            {% if register %}
+                <label>Full name <input name="full_name" maxlength="100" autocomplete="name" required value="{{ request.form.get('full_name', '') }}"></label>
+            {% endif %}
+            <label>{{ 'Ontario Tech student email' if register else 'Email' }}
+                <input name="email" type="email" maxlength="150" autocomplete="email" required
+                       {% if register %}placeholder="you@ontariotechu.net"{% endif %} value="{{ request.form.get('email', '') }}">
+            </label>
+            <label>ExtraCredit password
+                <input name="password" type="password" autocomplete="{{ 'new-password' if register else 'current-password' }}"
+                    {% if register %}minlength="12" aria-describedby="password-help"{% endif %} maxlength="128" required>
+            </label>
+            {% if register %}
+                <p class="field-help" id="password-help">Use at least 12 characters.</p>
+                <label class="inline"><input name="student_attested" type="checkbox" value="yes" required
+                    {% if request.form.get('student_attested') %}checked{% endif %}> I am a current Ontario Tech student.</label>
+            {% endif %}
+            <button>{{ 'Register' if register else 'Sign in' }}</button>
+            {% if error and error.code == 'unverified' %}
+                <button type="submit" class="secondary" name="send_again" value="yes">Resend confirmation email</button>
+            {% endif %}
+        </form>
+        {% if register %}
+            <p class="auth-switch">Already registered? <a href="{{ url_for('accounts.login') }}">Sign in</a></p>
+        {% else %}
+            <p class="auth-switch">New to ExtraCredit? <a href="{{ url_for('accounts.register') }}">Create an account</a></p>
+        {% endif %}
+    </section>
+</div>
 {% endblock %}

@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Inquiries · ExtraCredit{% endblock %}
 {% block content %}
-<h1>{{ 'Incoming' if direction == 'incoming' else 'Outgoing' }} inquiries</h1>
-<p><a href="{{ url_for('inquiries.page', direction='incoming') }}">Incoming</a>
-    · <a href="{{ url_for('inquiries.page', direction='outgoing') }}">Outgoing</a></p>
+<div class="page-heading"><h1>{{ 'Incoming' if direction == 'incoming' else 'Outgoing' }} inquiries</h1></div>
+<nav class="segmented" aria-label="Inquiry direction">
+    <a href="{{ url_for('inquiries.page', direction='incoming') }}"{% if direction == 'incoming' %} aria-current="page"{% endif %}>Incoming</a>
+    <a href="{{ url_for('inquiries.page', direction='outgoing') }}"{% if direction == 'outgoing' %} aria-current="page"{% endif %}>Outgoing</a>
+</nav>
+<div class="content-stack">
 {% for inquiry in inquiries %}
-<article data-inquiry-row data-listing="{{ inquiry.listing_id }}">
+<article class="panel" data-inquiry-row data-listing="{{ inquiry.listing_id }}">
     <h2>{{ inquiry.listing_title }}</h2>
     <p><span data-state>{{ inquiry.inquiry_status }}</span> ·
         {{ inquiry.buyer_name if direction == 'incoming' else inquiry.seller_name }} ·
@@ -27,18 +30,19 @@
             </label>
             <button>Update pickup plan</button><p role="status" data-message></p>
         </form>
-        <form data-pending data-api-form="/api/inquiries/{{ inquiry.inquiry_id }}" data-method="DELETE" data-action="withdraw">
-            <button>Withdraw inquiry</button><p role="status" data-message></p>
+        <form class="button-row" data-pending data-api-form="/api/inquiries/{{ inquiry.inquiry_id }}" data-method="DELETE" data-action="withdraw">
+            <button class="danger">Withdraw inquiry</button><p role="status" data-message></p>
         </form>
     {% elif inquiry.inquiry_status == 'Pending' %}
-        <form data-pending data-api-form="/api/inquiries/{{ inquiry.inquiry_id }}/decision" data-method="PUT" data-action="decision">
+        <form class="button-row" data-pending data-api-form="/api/inquiries/{{ inquiry.inquiry_id }}/decision" data-method="PUT" data-action="decision">
             <button name="decision" value="Accepted">Accept</button>
-            <button name="decision" value="Declined">Decline</button>
+            <button class="secondary" name="decision" value="Declined">Decline</button>
             <p role="status" data-message></p>
         </form>
     {% endif %}
 </article>
 {% else %}
-<p>No {{ direction }} inquiries.</p>
+<p class="empty-state">No {{ direction }} inquiries.</p>
 {% endfor %}
+</div>
 {% endblock %}

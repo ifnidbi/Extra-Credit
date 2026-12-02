@@ -13,7 +13,6 @@ CONDITIONS = ("New", "Like New", "Good", "Fair", "Poor")
 CURRENCIES = ("CAD", "USD", "EUR", "GBP", "JPY")
 EDITABLE = ("Available", "Reserved")
 PAGE_SIZE = 50
-
 LISTING_SQL = """
     SELECT l.listing_id, l.title, l.description, l.category_id, c.category_name,
            l.campus_name, l.price, l.currency_code, l.item_condition, l.listing_status,
@@ -97,7 +96,13 @@ def search_listings(args):
     values.extend((PAGE_SIZE + 1, (page - 1) * PAGE_SIZE))
     sql = LISTING_SQL + " WHERE " + " AND ".join(filters)
     matches = rows(sql + " ORDER BY l.date_posted DESC, l.listing_id DESC LIMIT %s OFFSET %s", tuple(values))
-    return {"items": matches[:PAGE_SIZE], "page": page, "has_next": len(matches) > PAGE_SIZE}
+    items = matches[:PAGE_SIZE]
+    from .photos import listing_covers
+
+    covers = listing_covers([item["listing_id"] for item in items])
+    for item in items:
+        item["cover_url"] = covers.get(item["listing_id"])
+    return {"items": items, "page": page, "has_next": len(matches) > PAGE_SIZE}
 
 
 def get_listing(listing_id):
@@ -169,7 +174,8 @@ def detail(listing_id):
     from .photos import listing_photos
 
     listing = get_listing(listing_id)
-    return render_template("listing.html", listing=listing, photos=listing_photos(listing_id),
+    photos = [photo for photo in listing_photos(listing_id) if photo["exists"]]
+    return render_template("listing.html", listing=listing, photos=photos,
                            pickup_spots=PICKUP_SPOTS[listing["campus_name"]])
 
 

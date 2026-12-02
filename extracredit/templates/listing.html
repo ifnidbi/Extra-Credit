@@ -1,42 +1,53 @@
 {% extends "base.html" %}
 {% block title %}{{ listing.title }} · ExtraCredit{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('catalog.index') }}">Back to listings</a></p>
-<h1>{{ listing.title }}</h1>
-<p class="price">{{ listing.price }} {{ listing.currency_code }}</p>
-<p>{{ listing.listing_status }} · {{ listing.item_condition }} · {{ listing.category_name }}</p>
-<p>{{ listing.campus_name }} · Listed by {{ listing.seller_name }}</p>
-<p class="description">{{ listing.description or 'No description provided.' }}</p>
-<div class="photos">
-    {% for photo in photos if photo.exists %}
-        <img src="{{ photo.media_url }}" alt="Photo {{ loop.index }} of {{ listing.title }}">
-    {% else %}
-        <p class="muted">No photos available.</p>
-    {% endfor %}
+<a class="back-link" href="{{ url_for('catalog.index') }}">Back to listings</a>
+<div class="split-layout">
+    <section class="panel" aria-labelledby="listing-heading">
+        <div class="details-title">
+            <p class="listing-meta">{{ listing.category_name }}</p>
+            <span class="badge">{{ listing.listing_status }}</span>
+        </div>
+        <h1 id="listing-heading">{{ listing.title }}</h1>
+        <p class="price details-price">{{ listing.price }} <span class="currency">{{ listing.currency_code }}</span></p>
+        <p class="muted">{{ listing.campus_name }} · {{ listing.item_condition }} · Listed by {{ listing.seller_name }}</p>
+        <p class="description">{{ listing.description or 'No description provided.' }}</p>
+        {% if photos %}
+            <div class="photos">
+                {% for photo in photos %}
+                    <img src="{{ photo.media_url }}" alt="Photo {{ loop.index }} of {{ listing.title }}">
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted">No photos available.</p>
+        {% endif %}
+        {% if user and user.student_id == listing.seller_id and listing.listing_status in ['Available', 'Reserved'] %}
+            <a class="button secondary" href="{{ url_for('catalog.editor', listing_id=listing.listing_id) }}">Edit listing</a>
+        {% endif %}
+        {% if user and user.role == 'admin' and user.student_id != listing.seller_id and listing.listing_status != 'Removed' %}
+            <form data-api-form="/api/listings/{{ listing.listing_id }}" data-method="DELETE" data-action="browse"
+                  data-confirm="Remove this listing from the catalog?">
+                <button class="danger">Remove listing</button><p role="status" data-message></p>
+            </form>
+        {% endif %}
+    </section>
+    {% if user and user.student_id != listing.seller_id and listing.listing_status == 'Available' and listing.seller_active %}
+        <section class="panel" aria-labelledby="pickup-heading">
+            <h2 id="pickup-heading">Request pickup</h2>
+            <form class="stack" data-api-form="/api/inquiries" data-method="POST" data-success="Pickup inquiry sent." data-action="clear">
+                <input type="hidden" name="listing_id" value="{{ listing.listing_id }}">
+                <label>Pickup location
+                    <select name="pickup_location" required>
+                        <option value="">Choose a campus pickup spot</option>
+                        {% for spot in pickup_spots %}<option>{{ spot }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label>Payment preference <select name="payment_method" required><option value="">Choose one</option><option>Cash</option><option>E-transfer</option><option>Other</option></select></label>
+                <label>Preferred date <input name="preferred_date" type="date" required></label>
+                <button>Send inquiry</button>
+                <p role="status" data-message></p>
+            </form>
+        </section>
+    {% endif %}
 </div>
-{% set user = viewer() %}
-{% if user and user.student_id == listing.seller_id and listing.listing_status in ['Available', 'Reserved'] %}
-<p><a href="{{ url_for('catalog.editor', listing_id=listing.listing_id) }}">Edit listing</a></p>
-{% elif user and listing.listing_status == 'Available' and listing.seller_active %}
-<h2>Request pickup</h2>
-<form class="stack narrow" data-api-form="/api/inquiries" data-method="POST" data-success="Pickup inquiry sent." data-action="clear">
-    <input type="hidden" name="listing_id" value="{{ listing.listing_id }}">
-    <label>Pickup location
-        <select name="pickup_location" required>
-            <option value="">Choose a campus pickup spot</option>
-            {% for spot in pickup_spots %}<option>{{ spot }}</option>{% endfor %}
-        </select>
-    </label>
-    <label>Payment preference <select name="payment_method" required><option value="">Choose one</option><option>Cash</option><option>E-transfer</option><option>Other</option></select></label>
-    <label>Preferred date <input name="preferred_date" type="date" required></label>
-    <button>Send inquiry</button>
-    <p role="status" data-message></p>
-</form>
-{% endif %}
-{% if user and user.role == 'admin' and user.student_id != listing.seller_id and listing.listing_status != 'Removed' %}
-<form data-api-form="/api/listings/{{ listing.listing_id }}" data-method="DELETE" data-action="browse"
-      data-confirm="Remove this listing from the catalog?">
-    <button>Remove listing</button><p role="status" data-message></p>
-</form>
-{% endif %}
 {% endblock %}

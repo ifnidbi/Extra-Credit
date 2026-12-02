@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Confirm Ontario Tech email · ExtraCredit{% endblock %}
 {% block content %}
+<section class="panel narrow">
 <h1>Confirm your Ontario Tech email</h1>
 <p>Enter the ExtraCredit password you chose when you registered.</p>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
@@ -9,4 +10,5 @@
     <label>ExtraCredit password <input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
     <button>Confirm email</button>
 </form>
+</section>
 {% endblock %}

@@ -89,6 +89,7 @@ function addPhoto(photo) {
     form.dataset.method = "DELETE";
     form.dataset.action = "delete-photo";
     const button = document.createElement("button");
+    button.className = "danger compact";
     button.textContent = "Remove photo";
     const status = document.createElement("p");
     status.setAttribute("role", "status");
@@ -201,8 +202,22 @@ function emptyRow(table, columns, text) {
     column.colSpan = columns;
 }
 
+function listingCard(template, item) {
+    const card = template.content.cloneNode(true);
+    card.querySelector("a").href = `/listings/${item.listing_id}`;
+    for (const field of card.querySelectorAll("[data-field]")) {
+        field.textContent = item[field.dataset.field];
+    }
+    if (item.cover_url) {
+        card.querySelector("img").src = item.cover_url;
+        card.querySelector(".listing-cover").hidden = false;
+    }
+    return card;
+}
+
 function setupSearch(form) {
-    const table = document.querySelector("#listing-rows");
+    const grid = document.querySelector("#listing-grid");
+    const template = document.querySelector("#listing-card-template");
     const pages = document.querySelector("#listing-pages");
     const message = document.querySelector("#search-message");
     let latest = 0;
@@ -214,10 +229,12 @@ function setupSearch(form) {
         const currency = form.elements.currency;
         for (const input of [min, max, currency]) input.removeAttribute("aria-invalid");
         if ((min.value || max.value) && !currency.value) {
+            form.querySelector(".price-filters").open = true;
             showInputError(currency, message, "Choose a currency to search by price.");
             return;
         }
         if (min.value && max.value && min.valueAsNumber > max.valueAsNumber) {
+            form.querySelector(".price-filters").open = true;
             showInputError(max, message, "Maximum price must be at least the minimum price.");
             return;
         }
@@ -227,19 +244,13 @@ function setupSearch(form) {
         try {
             const result = await requestJson(`/api/listings?${params}`);
             if (current !== latest) return;
-            table.replaceChildren();
-            for (const item of result.items) {
-                const row = table.insertRow();
-                const link = document.createElement("a");
-                link.href = `/listings/${item.listing_id}`;
-                link.textContent = item.title;
-                row.insertCell().append(link);
-                cell(row, `${item.price} ${item.currency_code}`);
-                cell(row, item.item_condition);
-                cell(row, item.category_name);
-                cell(row, item.campus_name);
+            grid.replaceChildren(...result.items.map(item => listingCard(template, item)));
+            if (!result.items.length) {
+                const empty = document.createElement("p");
+                empty.className = "empty-state";
+                empty.textContent = "No listings found. Try a different search or filter.";
+                grid.append(empty);
             }
-            if (!result.items.length) emptyRow(table, 5, "No listings found.");
 
             pages.replaceChildren();
             if (result.page > 1) pages.append(pageLink("Previous", result.page - 1, params));
@@ -247,6 +258,7 @@ function setupSearch(form) {
             pageText.textContent = `Page ${result.page}`;
             pages.append(pageText);
             if (result.has_next) pages.append(pageLink("Next", result.page + 1, params));
+            pages.hidden = result.page === 1 && !result.has_next;
             window.history.replaceState(null, "", `/listings?${params}`);
             const noun = result.items.length === 1 ? "listing" : "listings";
             setMessage(message, `${result.items.length} ${noun} shown.`);
@@ -289,7 +301,7 @@ async function setupChart(canvas) {
             type: "bar",
             data: {
                 labels: totals.map(row => row.category_name),
-                datasets: [{label: "Listings", data: totals.map(row => row.listing_count), backgroundColor: "#4381b1"}]
+                datasets: [{label: "Listings", data: totals.map(row => row.listing_count), backgroundColor: "#245e4d", borderRadius: 5}]
             },
             options: {animation: false, scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}
         });

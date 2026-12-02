@@ -1,35 +1,39 @@
 {% extends "base.html" %}
 {% block title %}Categories · ExtraCredit{% endblock %}
 {% block content %}
-<h1>Categories</h1>
+<div class="page-heading"><h1>Categories</h1></div>
+<section class="panel">
 <form class="stack narrow" data-api-form="/api/categories" data-method="POST"
       data-action="add-category" data-success="Category added.">
     <label>New category <input name="category_name" maxlength="100" required></label>
     <button>Add category</button>
     <p role="status" data-message></p>
 </form>
-<h2>Existing categories</h2>
-<div id="categories">
+</section>
+<section>
+<div class="page-heading"><h2>Existing categories</h2></div>
+<div class="content-stack" id="categories">
     {% for category in categories %}
-    <div class="category" data-category>
+    <div class="category panel" data-category>
         <form data-api-form="/api/categories/{{ category.category_id }}" data-method="PUT" data-success="Category renamed.">
             <label>Name <input name="category_name" maxlength="100" value="{{ category.category_name }}" required></label>
-            <button>Rename</button><p role="status" data-message></p>
+            <button class="secondary">Rename</button><p role="status" data-message></p>
         </form>
         <form data-api-form="/api/categories/{{ category.category_id }}" data-method="DELETE" data-action="delete-category">
-            <button>Remove</button><p role="status" data-message></p>
+            <button class="danger">Remove</button><p role="status" data-message></p>
         </form>
     </div>
     {% endfor %}
 </div>
+</section>
 <template id="category-template">
-    <div class="category" data-category>
+    <div class="category panel" data-category>
         <form data-api-form="" data-method="PUT" data-success="Category renamed.">
             <label>Name <input name="category_name" maxlength="100" required></label>
-            <button>Rename</button><p role="status" data-message></p>
+            <button class="secondary">Rename</button><p role="status" data-message></p>
         </form>
         <form data-api-form="" data-method="DELETE" data-action="delete-category">
-            <button>Remove</button><p role="status" data-message></p>
+            <button class="danger">Remove</button><p role="status" data-message></p>
         </form>
     </div>
 </template>

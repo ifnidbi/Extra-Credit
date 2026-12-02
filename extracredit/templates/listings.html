@@ -1,10 +1,23 @@
 {% extends "base.html" %}
+{% from "listing_card.html" import listing_card %}
 {% block title %}Browse listings · ExtraCredit{% endblock %}
+{% block photo_credit %}{% include "campus_credit.html" %}{% endblock %}
 {% block content %}
-<h1>Ontario Tech listings</h1>
-<form id="search" class="filters" action="{{ url_for('catalog.index') }}" method="get">
-    <label>Search <input type="search" name="q" maxlength="150" value="{{ request.args.get('q', '') }}" placeholder="Books, desks, and more"></label>
-    <label>Campus
+<section class="market-hero" aria-labelledby="market-title">
+    <div class="hero-copy">
+        <p class="eyebrow">Ontario Tech student marketplace</p>
+        <h1 id="market-title">Good finds.<br>Close to campus.</h1>
+        <p>Shop secondhand from Ontario Tech students and pick up at North Oshawa or Downtown Oshawa.</p>
+        <a class="button hero-button" href="{{ url_for('catalog.editor') }}">Post a listing</a>
+    </div>
+    <img src="{{ url_for('static', filename='art/ontario-tech-campus.webp') }}" alt="Ontario Tech campus buildings beside a pond" width="1320" height="990" fetchpriority="high">
+</section>
+<div class="page-heading catalog-heading">
+    <h2>Ontario Tech listings</h2>
+</div>
+<form id="search" class="filters panel" action="{{ url_for('catalog.index') }}" method="get">
+    <label class="search-keyword">Search <input type="search" name="q" maxlength="150" value="{{ request.args.get('q', '') }}" placeholder="Books, desks, and more"></label>
+    <label class="campus-filter">Campus
         <select name="campus">
             <option value="">Both campuses</option>
             {% for campus in campuses %}<option {% if request.args.get('campus') == campus %}selected{% endif %}>{{ campus }}</option>{% endfor %}
@@ -26,38 +39,36 @@
             {% endfor %}
         </select>
     </label>
-    <label>Currency
-        <select name="currency">
-            <option value="">All currencies</option>
-            {% for currency in currencies %}
-                <option {% if request.args.get('currency') == currency %}selected{% endif %}>{{ currency }}</option>
-            {% endfor %}
-        </select>
-    </label>
-    <label>Min price <input type="number" name="min_price" min="0" step=".01" value="{{ request.args.get('min_price', '') }}"></label>
-    <label>Max price <input type="number" name="max_price" min="0" step=".01" value="{{ request.args.get('max_price', '') }}"></label>
+    <details class="price-filters" {% if request.args.get('currency') or request.args.get('min_price') or request.args.get('max_price') %}open{% endif %}>
+        <summary>Price filters</summary>
+        <div class="price-fields">
+            <label>Currency
+                <select name="currency">
+                    <option value="">All currencies</option>
+                    {% for currency in currencies %}
+                        <option {% if request.args.get('currency') == currency %}selected{% endif %}>{{ currency }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Min price <input type="number" name="min_price" min="0" step=".01" value="{{ request.args.get('min_price', '') }}"></label>
+            <label>Max price <input type="number" name="max_price" min="0" step=".01" value="{{ request.args.get('max_price', '') }}"></label>
+        </div>
+    </details>
     <button>Search</button>
 </form>
-<p id="search-message" role="status"></p>
-<div class="table-wrap">
-    <table>
-        <thead><tr><th scope="col">Item</th><th scope="col">Price</th><th scope="col">Condition</th>
-            <th scope="col">Category</th><th scope="col">Campus</th></tr></thead>
-        <tbody id="listing-rows">
-            {% for item in result['items'] %}
-                <tr><td><a href="{{ url_for('catalog.detail', listing_id=item.listing_id) }}">{{ item.title }}</a></td>
-                    <td>{{ item.price }} {{ item.currency_code }}</td><td>{{ item.item_condition }}</td>
-                    <td>{{ item.category_name }}</td><td>{{ item.campus_name }}</td></tr>
-            {% else %}
-                <tr><td colspan="5">No listings found.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<p id="search-message" role="status">{{ result['items']|length }} {{ 'listing' if result['items']|length == 1 else 'listings' }} shown.</p>
+<div id="listing-grid" class="listing-grid">
+    {% for item in result['items'] %}
+        {{ listing_card(item) }}
+    {% else %}
+        <p class="empty-state">No listings found. Try a different search or filter.</p>
+    {% endfor %}
 </div>
-<p id="listing-pages" data-page="{{ result.page }}">
+<template id="listing-card-template">{{ listing_card() }}</template>
+<nav id="listing-pages" aria-label="Listing pages" {% if result.page == 1 and not result.has_next %}hidden{% endif %}>
     {% set filters = request.args.to_dict() %}
     {% if result.page > 1 %}<a data-page="{{ result.page - 1 }}" href="{{ url_for('catalog.index', **dict(filters, page=result.page - 1)) }}">Previous</a>{% endif %}
     <span>Page {{ result.page }}</span>
     {% if result.has_next %}<a data-page="{{ result.page + 1 }}" href="{{ url_for('catalog.index', **dict(filters, page=result.page + 1)) }}">Next</a>{% endif %}
-</p>
+</nav>
 {% endblock %}

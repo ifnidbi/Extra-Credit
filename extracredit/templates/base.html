@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#163b32">
     <title>{% block title %}ExtraCredit{% endblock %}</title>
     {% if not no_viewer %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
@@ -10,32 +11,49 @@
     <script src="{{ url_for('static', filename='site.js') }}" defer></script>
 </head>
 <body>
-<header>
-    <nav aria-label="Main">
-        {% set user = viewer() if not no_viewer else none %}
-        <a class="brand" href="{{ url_for('catalog.index') }}">ExtraCredit</a>
+<a class="skip-link" href="#main">Skip to content</a>
+{% set user = viewer() if not no_viewer else none %}
+{% set endpoint = request.endpoint %}
+{% macro nav_link(label, route, routes=[]) %}
+    <a href="{{ url_for(route) }}"{% if endpoint == route or endpoint in routes %} aria-current="page"{% endif %}>{{ label }}</a>
+{% endmacro %}
+<header class="site-header">
+    <nav class="site-nav{% if not user %} guest-nav{% endif %}" aria-label="Main">
+        <a class="brand" href="{{ url_for('catalog.index') }}"><span class="brand-mark" aria-hidden="true">E</span>ExtraCredit</a>
         {% if user %}
-            <a href="{{ url_for('catalog.index') }}">Browse</a>
-            <a href="{{ url_for('catalog.dashboard') }}">My listings</a>
-            <a href="{{ url_for('inquiries.page') }}">Inquiries</a>
-            <a href="{{ url_for('weather.page') }}">Pickup weather</a>
-            {% if user.role == 'admin' %}
-                <a href="{{ url_for('reports.catalog') }}">Reports</a>
-                <a href="{{ url_for('catalog.categories_page') }}">Categories</a>
-            {% endif %}
-            <a href="{{ url_for('accounts.account_page') }}">Account</a>
-            <form method="post" action="{{ url_for('accounts.logout') }}">
-                <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
-                <button type="submit">Sign out</button>
-            </form>
+            <div class="nav-links">
+                {{ nav_link('Browse', 'catalog.index', ['catalog.detail']) }}
+                {{ nav_link('My listings', 'catalog.dashboard', ['catalog.editor']) }}
+                {{ nav_link('Inquiries', 'inquiries.page') }}
+                {{ nav_link('Pickup weather', 'weather.page') }}
+                {% if user.role == 'admin' %}
+                    {{ nav_link('Reports', 'reports.catalog', ['reports.activity']) }}
+                    {{ nav_link('Categories', 'catalog.categories_page') }}
+                {% endif %}
+            </div>
+            <div class="nav-account">
+                {{ nav_link('Account', 'accounts.account_page') }}
+                <form method="post" action="{{ url_for('accounts.logout') }}">
+                    <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                    <button class="secondary compact" type="submit">Sign out</button>
+                </form>
+            </div>
         {% else %}
-            <a href="{{ url_for('accounts.login') }}">Sign in</a>
-            <a href="{{ url_for('accounts.register') }}">Register</a>
+            <div class="nav-account">
+                {{ nav_link('Sign in', 'accounts.login') }}
+                <a class="button compact" href="{{ url_for('accounts.register') }}"{% if endpoint == 'accounts.register' %} aria-current="page"{% endif %}>Register</a>
+            </div>
         {% endif %}
     </nav>
 </header>
-<main>
+<main id="main" class="shell {% block page_class %}{% endblock %}">
     {% block content %}{% endblock %}
 </main>
+<footer class="site-footer">
+    <div class="shell">
+        <span><strong>ExtraCredit</strong> · Ontario Tech student marketplace</span>
+        {% block photo_credit %}{% endblock %}
+    </div>
+</footer>
 </body>
 </html>

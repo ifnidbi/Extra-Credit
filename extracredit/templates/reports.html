@@ -4,21 +4,28 @@
 {% if chart %}<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}" defer></script>{% endif %}
 {% endblock %}
 {% block content %}
-<h1>{{ title }}</h1>
-<p><a href="{{ url_for('reports.catalog') }}">Catalog reports</a> · <a href="{{ url_for('reports.activity') }}">Activity reports</a></p>
+<div class="page-heading"><h1>{{ title }}</h1></div>
+<nav class="segmented" aria-label="Report groups">
+    <a href="{{ url_for('reports.catalog') }}"{% if request.endpoint == 'reports.catalog' %} aria-current="page"{% endif %}>Catalog reports</a>
+    <a href="{{ url_for('reports.activity') }}"{% if request.endpoint == 'reports.activity' %} aria-current="page"{% endif %}>Activity reports</a>
+</nav>
 {% if chart %}
-<section>
+<section class="panel">
     <h2>Listings by category</h2>
     <div class="chart"><canvas id="category-chart" role="img" aria-label="Bar chart of listing counts by category. See the category summary table below."></canvas></div>
     <p role="status" id="chart-message"></p>
 </section>
 {% endif %}
 {% for report in reports %}
-<section id="report-{{ report.key }}">
-    <h2>{{ report.title }}</h2>
-    <p><a href="{{ url_for('reports.csv_export', key=report.key) }}">Download CSV</a> ·
-        <a href="{{ url_for('reports.pdf_export', key=report.key) }}">Download PDF</a></p>
-    <div class="table-wrap">
+<section class="panel" id="report-{{ report.key }}">
+    <div class="report-heading">
+        <h2 id="heading-{{ report.key }}">{{ report.title }}</h2>
+        <div class="button-row">
+            <a class="button secondary compact" href="{{ url_for('reports.csv_export', key=report.key) }}">Download CSV</a>
+            <a class="button secondary compact" href="{{ url_for('reports.pdf_export', key=report.key) }}">Download PDF</a>
+        </div>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="heading-{{ report.key }}">
     <table aria-label="{{ report.title }}">
         <thead><tr>{% for column in report.columns %}<th scope="col">{{ column.label }}</th>{% endfor %}</tr></thead>
         <tbody>

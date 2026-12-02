@@ -50,6 +50,25 @@ def listing_photos(listing_id):
     return photos
 
 
+def listing_covers(listing_ids):
+    if not listing_ids:
+        return {}
+    placeholders = ", ".join(["%s"] * len(listing_ids))
+    photos = rows(
+        f"SELECT listing_id, image_id, image_path FROM Listing_Images "
+        f"WHERE listing_id IN ({placeholders}) ORDER BY image_id",
+        tuple(listing_ids),
+    )
+    directory = upload_dir()
+    covers = {}
+    for photo in photos:
+        listing_id = photo["listing_id"]
+        path = photo["image_path"]
+        if listing_id not in covers and path == Path(path).name and (directory / path).is_file():
+            covers[listing_id] = url_for("photos.media", listing_id=listing_id, image_id=photo["image_id"])
+    return covers
+
+
 def remove_file(path):
     try:
         path.unlink(missing_ok=True)

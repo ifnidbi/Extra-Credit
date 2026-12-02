@@ -285,11 +285,15 @@ def test_photo_upload_link_access_and_removal(app, sign_in, api_write):
     guest = app.test_client()
     assert guest.get(photo["media_url"]).status_code == 302
     assert other.get(photo["media_url"]).content_type == "image/png"
+    search = "/api/listings?q=Database+Systems+Textbook"
+    assert other.get(search).json["data"]["items"][0]["cover_url"] == photo["media_url"]
+    assert photo["media_url"] in other.get("/listings").get_data(as_text=True)
     assert other.get(f"/media/listings/6/{photo['image_id']}").status_code == 404
     assert upload(owner, b"plain text").status_code == 400
     assert upload(other, content).status_code == 403
     assert api_write(owner, "DELETE", f"/api/listings/1/images/{photo['image_id']}").status_code == 204
     assert other.get(photo["media_url"]).status_code == 404
+    assert other.get(search).json["data"]["items"][0]["cover_url"] is None
     assert list(directory.iterdir()) == []
 
 
