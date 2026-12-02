@@ -4,17 +4,13 @@
 {% block photo_credit %}{% include "campus_credit.html" %}{% endblock %}
 {% block content %}
 <div class="auth-layout">
-    <aside class="auth-story" aria-label="About ExtraCredit">
+    <figure class="auth-story">
         <img src="{{ url_for('static', filename='art/ontario-tech-campus.webp') }}" alt="Ontario Tech campus buildings beside a pond" width="1320" height="990" fetchpriority="high">
-        <div class="auth-caption">
-            <p class="eyebrow">Ontario Tech student marketplace</p>
-            <p class="story-title">Find your next campus essential.</p>
-            <p>Buy and sell secondhand with other Ontario Tech students. Meet for pickup at North Oshawa or Downtown Oshawa.</p>
-        </div>
-    </aside>
+        <figcaption class="auth-caption">Ontario Tech University · North Oshawa</figcaption>
+    </figure>
     <section class="auth-panel panel" aria-labelledby="auth-title">
         <h1 id="auth-title">{{ 'Create an account' if register else 'Sign in' }}</h1>
-        <p class="muted">{{ 'Verify your Ontario Tech email to get started.' if register else 'Sign in to browse listings and arrange pickups.' }}</p>
+        <p class="muted">{{ 'Use your Ontario Tech student email.' if register else 'Ontario Tech student marketplace' }}</p>
         {% if request.args.get('registered') and not register %}
         <p class="notice" role="status">Check your Ontario Tech inbox for the confirmation link.</p>
         {% elif request.args.get('verified') and not register %}

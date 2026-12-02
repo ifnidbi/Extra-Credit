@@ -5,8 +5,8 @@
             <img {% if item and item.cover_url %}src="{{ item.cover_url }}"{% endif %} alt="" loading="lazy">
         </div>
         <div class="listing-copy">
+            <h2 data-field="title">{{ item.title if item else '' }}</h2>
             <p class="listing-meta" data-field="category_name">{{ item.category_name if item else '' }}</p>
-            <h3 data-field="title">{{ item.title if item else '' }}</h3>
             <p class="price"><span data-field="price">{{ item.price if item else '' }}</span> <span class="currency" data-field="currency_code">{{ item.currency_code if item else '' }}</span></p>
             <p class="listing-location"><span data-field="campus_name">{{ item.campus_name if item else '' }}</span> <span aria-hidden="true">·</span> <span data-field="item_condition">{{ item.item_condition if item else '' }}</span></p>
         </div>

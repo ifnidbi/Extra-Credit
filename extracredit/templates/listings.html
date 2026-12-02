@@ -5,18 +5,14 @@
 {% block content %}
 <section class="market-hero" aria-labelledby="market-title">
     <div class="hero-copy">
-        <p class="eyebrow">Ontario Tech student marketplace</p>
-        <h1 id="market-title">Good finds.<br>Close to campus.</h1>
-        <p>Shop secondhand from Ontario Tech students and pick up at North Oshawa or Downtown Oshawa.</p>
-        <a class="button hero-button" href="{{ url_for('catalog.editor') }}">Post a listing</a>
+        <h1 id="market-title">Ontario Tech listings</h1>
+        <p>Buy and sell secondhand items for pickup at North Oshawa or Downtown Oshawa.</p>
+        <a class="button" href="{{ url_for('catalog.editor') }}">New listing</a>
     </div>
     <img src="{{ url_for('static', filename='art/ontario-tech-campus.webp') }}" alt="Ontario Tech campus buildings beside a pond" width="1320" height="990" fetchpriority="high">
 </section>
-<div class="page-heading catalog-heading">
-    <h2>Ontario Tech listings</h2>
-</div>
 <form id="search" class="filters panel" action="{{ url_for('catalog.index') }}" method="get">
-    <label class="search-keyword">Search <input type="search" name="q" maxlength="150" value="{{ request.args.get('q', '') }}" placeholder="Books, desks, and more"></label>
+    <label class="search-keyword">Keyword <input type="search" name="q" maxlength="150" value="{{ request.args.get('q', '') }}" placeholder="e.g. textbook"></label>
     <label class="campus-filter">Campus
         <select name="campus">
             <option value="">Both campuses</option>
@@ -39,6 +35,7 @@
             {% endfor %}
         </select>
     </label>
+    <button>Search</button>
     <details class="price-filters" {% if request.args.get('currency') or request.args.get('min_price') or request.args.get('max_price') %}open{% endif %}>
         <summary>Price filters</summary>
         <div class="price-fields">
@@ -54,7 +51,6 @@
             <label>Max price <input type="number" name="max_price" min="0" step=".01" value="{{ request.args.get('max_price', '') }}"></label>
         </div>
     </details>
-    <button>Search</button>
 </form>
 <p id="search-message" role="status">{{ result['items']|length }} {{ 'listing' if result['items']|length == 1 else 'listings' }} shown.</p>
 <div id="listing-grid" class="listing-grid">
